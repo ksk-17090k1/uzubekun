@@ -1,0 +1,253 @@
+<!doctype html>
+<!-- PROTOTYPE: 録音と再生の実機確認用。使い捨て。録音は端末の外に送らない -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>録音の試作</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{--ink:#17324d;--blue:#1769a5;--line:#d8cfbd;color:var(--ink);background:#f6f1e7;font:16px/1.6 -apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:calc(1rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom))}
+main{max-width:34rem;margin-inline:auto;display:flex;flex-direction:column;gap:1rem}
+h1{font-size:1.15rem;margin:0}h2{font-size:1rem;margin:0}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:.4rem .8rem;max-width:100%}
+.big{min-height:60px;font-weight:700;background:var(--blue);border-color:var(--blue);color:#fff}
+.big:disabled{background:#b9c4cd;border-color:#b9c4cd}
+.big.rec{background:#b3372b;border-color:#b3372b}
+#cue{font-size:1.35rem;font-weight:700;text-align:center;min-height:2.2em;display:grid;place-items:center;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+label{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center}
+input[type=checkbox]{width:22px;height:22px}
+p{margin:0}
+pre{margin:0;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>録音の試作</h1>
+<section aria-label="状態"><pre id="state"></pre></section>
+
+<section>
+  <label>お手本 <select id="phrase">
+    <option value="hello">Assalomu alaykum.(女声)</option>
+    <option value="hobby">Qiziqishlaringiz nima?(女声)</option>
+    <option value="hobby-reply">Sayohat qilishni yaxshi koʻraman.(男声)</option>
+  </select></label>
+  <p id="cue" role="status">準備中…</p>
+  <button class="big" id="listen">1. お手本を聞く</button>
+  <button class="big" id="record">2. 録音する</button>
+  <button class="big" id="playback" disabled>3. 聞き返す</button>
+</section>
+
+<section>
+  <h2>気づいたことをタップして記録</h2>
+  <div class="chips" id="notes"></div>
+</section>
+
+<section>
+  <h2>切り替え(最初はそのまま)</h2>
+  <label>お手本の再生方式 <select id="source">
+    <option value="blob">先に読み込む(基本)</option>
+    <option value="sw">端末の保存分を直接再生</option>
+    <option value="direct">サーバーから直接再生</option>
+  </select></label>
+  <label><input type="checkbox" id="session"> audioSessionを指定する(iPhoneのみ)</label>
+  <label><input type="checkbox" id="auto"> 録音停止後に自動で聞き返す</label>
+  <a href="https://example.com/" target="_blank" rel="noopener">外部リンクを開く(最後に試す)</a>
+</section>
+
+<section>
+  <h2>記録</h2>
+  <div class="chips"><button id="copy">記録をコピー</button><button id="clear">記録を消す</button></div>
+  <pre id="log"></pre>
+</section>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id)
+const PHRASES = ['hello', 'hobby', 'hobby-reply']
+const NOTES = ['許可を求められた', '音が小さい', '受話口から鳴った', '頭が欠けた', '終わりが欠けた', '雑音がある', '無音だった', '問題なし']
+// アプリを終了しても記録を読めるように、文字の記録だけ残す。録音は残さない
+const KEY = 'PROTOTYPE-audio-log'
+const player = new Audio()
+const blobs = new Map()
+const s = { phase: 'idle', streak: 0, best: 0, listened: false, offline: '未確認', rec: null, recorder: null, stream: null, lastRelease: null }
+
+const lines = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+const ms = (from) => `${Math.round(performance.now() - from)}ms`
+const log = (text) => {
+  lines.push(`${new Date().toLocaleTimeString('ja-JP')} ${text}`)
+  localStorage.setItem(KEY, JSON.stringify(lines.slice(-400)))
+  render()
+}
+const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+const render = () => {
+  $('state').textContent = [
+    `開き方: ${isApp() ? 'ホーム画面アプリ' : 'ブラウザのタブ'}`,
+    `通信: ${navigator.onLine ? 'オンライン' : 'オフライン'} / オフラインの準備: ${s.offline}`,
+    `連続成功: ${s.streak}回(最高 ${s.best}回)`,
+    `録音: ${s.rec ? `${s.rec.type} ${(s.rec.size / 1024).toFixed(0)}KB` : 'なし'}`,
+  ].join('\n')
+  $('log').textContent = [...lines].reverse().join('\n')
+  const busy = s.phase !== 'idle'
+  $('listen').disabled = busy
+  $('playback').disabled = busy || !s.rec
+  $('record').disabled = busy && s.phase !== 'recording'
+  $('record').textContent = s.phase === 'recording' ? '2. 録音を止める' : '2. 録音する'
+  $('record').classList.toggle('rec', s.phase === 'recording')
+}
+const setPhase = (phase, cue) => { s.phase = phase; $('cue').textContent = cue; render() }
+const fail = (what, e) => {
+  s.streak = 0
+  setPhase('idle', '失敗しました。記録を見てください')
+  log(`✗ ${what}: ${e?.name ?? ''} ${e?.message ?? e}(連続成功を0に戻す)`)
+}
+const useSession = (type) => { if ($('session').checked && navigator.audioSession) navigator.audioSession.type = type }
+
+const play = async (name, url) => {
+  setPhase('playing', `${name}を再生中`)
+  useSession('playback')
+  const t = performance.now()
+  let started = ''
+  const done = new Promise((ok, ng) => {
+    player.onplaying = () => { started ||= ms(t) }
+    player.onended = ok
+    player.onerror = () => ng(player.error ?? new Error('media error'))
+    // 音が止まっても終了イベントが来ない不具合を見つけるため
+    player.onpause = () => { if (!player.ended) ng(new Error('paused before end')) }
+  })
+  done.catch(() => {})
+  player.src = url
+  // タップの処理から外れるとiOSに拒否されるため、awaitより先に呼ぶ
+  await player.play()
+  await Promise.race([done, new Promise((_, ng) => setTimeout(() => ng(new Error('60秒以内に再生が終わらない')), 60000))])
+  setPhase('idle', '次の操作をどうぞ')
+  log(`${name}: 開始まで${started} 再生${player.currentTime.toFixed(2)}秒`)
+}
+
+const sourceUrl = (id) => {
+  switch ($('source').value) {
+    case 'blob': return blobs.get(id)
+    case 'sw': return `/audio/${id}.m4a`
+    case 'direct': return `/audio/${id}.m4a?direct=${Date.now()}`
+  }
+}
+$('listen').onclick = async () => {
+  const id = $('phrase').value
+  try { await play(`お手本[${$('source').value}]`, sourceUrl(id)); s.listened = true } catch (e) { fail('お手本の再生', e) }
+}
+
+// 欠けを耳だけに頼らず見つけるため、声が始まる位置と録音の実長を測る
+const measure = async (blob) => {
+  const audio = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await blob.arrayBuffer())
+  const data = audio.getChannelData(0)
+  const step = Math.round(audio.sampleRate * 0.02)
+  const levels = Array.from({ length: Math.floor(data.length / step) }, (_, i) =>
+    Math.sqrt(data.subarray(i * step, (i + 1) * step).reduce((a, v) => a + v * v, 0) / step))
+  const peak = levels.reduce((a, b) => Math.max(a, b), 0)
+  const voiced = (l) => l > peak * 0.15
+  return { length: audio.duration, peak, first: levels.findIndex(voiced) * 0.02, last: (levels.findLastIndex(voiced) + 1) * 0.02 }
+}
+
+const release = () => {
+  s.stream?.getTracks().forEach((t) => { t.onended = null; t.onmute = null; t.stop() })
+  s.stream = null; s.recorder = null; s.lastRelease = Date.now()
+}
+const startRecording = async () => {
+  player.onpause = null
+  player.pause(); player.removeAttribute('src'); player.load()
+  s.rec = null
+  setPhase('opening', 'マイクを準備中… まだ話さないでください')
+  const idle = s.lastRelease ? `${Math.round((Date.now() - s.lastRelease) / 1000)}秒ぶり` : '起動後初回'
+  useSession('play-and-record')
+  const t = performance.now()
+  try {
+    s.stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    const opened = ms(t)
+    const track = s.stream.getAudioTracks()[0]
+    track.onended = () => log('⚠ マイクが途中で終了した')
+    track.onmute = () => log('⚠ マイクが途中で消音になった')
+    const recorder = new MediaRecorder(s.stream)
+    const chunks = []
+    recorder.ondataavailable = (e) => chunks.push(e.data)
+    recorder.onerror = (e) => log(`⚠ 録音器のエラー: ${e.error?.name}`)
+    let from = 0
+    recorder.onstart = () => {
+      from = performance.now()
+      setPhase('recording', '🎙 話してください')
+      log(`マイク: ${idle} 取得${opened} 録音開始まで${ms(t)}`)
+    }
+    recorder.onstop = async () => {
+      const wall = (performance.now() - from) / 1000
+      s.rec = new Blob(chunks, { type: recorder.mimeType })
+      release()
+      useSession('playback')
+      setPhase('checking', '録音を確認中…')
+      try {
+        const m = await measure(s.rec)
+        log(`録音: 操作${wall.toFixed(2)}秒 実長${m.length.toFixed(2)}秒 声${m.first.toFixed(2)}〜${m.last.toFixed(2)}秒 音量${m.peak.toFixed(3)} ${s.rec.type}`)
+        if (m.peak < 0.001) { fail('録音', new Error('無音')); return }
+      } catch (e) { log(`⚠ 録音を解析できない: ${e.name} ${e.message}`) }
+      setPhase('idle', '録音できました')
+      if ($('auto').checked) await listenBack('自動の聞き返し')
+    }
+    s.recorder = recorder
+    recorder.start()
+  } catch (e) { release(); fail(`マイク(${idle}, ${ms(t)})`, e) }
+}
+$('record').onclick = () => {
+  if (s.phase === 'recording') { setPhase('stopping', '録音を止めています'); s.recorder.state === 'inactive' ? fail('録音', new Error('すでに止まっていた')) : s.recorder.stop() }
+  else startRecording()
+}
+
+let recUrl = ''
+const listenBack = async (name) => {
+  URL.revokeObjectURL(recUrl)
+  recUrl = URL.createObjectURL(s.rec)
+  try {
+    await play(name, recUrl)
+    if (s.listened) {
+      s.listened = false; s.streak += 1; s.best = Math.max(s.best, s.streak)
+      log(`✓ 1周成功(連続${s.streak}回、${navigator.onLine ? 'オンライン' : 'オフライン'})`)
+    }
+  } catch (e) { fail(name, e) }
+}
+$('playback').onclick = () => listenBack('聞き返し')
+
+NOTES.forEach((note) => {
+  const b = document.createElement('button')
+  b.textContent = note
+  b.onclick = () => log(`📝 ${note}`)
+  $('notes').append(b)
+})
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(lines.join('\n')); $('copy').textContent = 'コピーしました' } catch { $('copy').textContent = 'コピーできません。長押しで選択' }
+  setTimeout(() => { $('copy').textContent = '記録をコピー' }, 2000)
+}
+$('clear').onclick = () => { if (confirm('記録を消しますか?')) { lines.length = 0; localStorage.removeItem(KEY); render() } }
+document.addEventListener('visibilitychange', () => log(document.hidden ? '画面を離れた' : '画面に戻った'))
+addEventListener('online', render); addEventListener('offline', render)
+
+setPhase('loading', '準備中…')
+log(`── 起動 ${isApp() ? 'ホーム画面アプリ' : 'タブ'} ${navigator.onLine ? 'オンライン' : 'オフライン'} audioSession=${'audioSession' in navigator} ${navigator.userAgent}`)
+try {
+  await Promise.all(PHRASES.map(async (id) => {
+    const res = await fetch(`/audio/${id}.m4a`)
+    if (!res.ok) throw new Error(`${id}: ${res.status}`)
+    blobs.set(id, URL.createObjectURL(await res.blob()))
+  }))
+  setPhase('idle', 'お手本を聞いてみましょう')
+} catch (e) { fail('お手本の読み込み', e) }
+try {
+  await navigator.serviceWorker.register('/sw.js')
+  await navigator.serviceWorker.ready
+  s.offline = '完了'
+  log('オフラインの準備: 完了')
+} catch (e) { s.offline = '失敗'; log(`⚠ オフラインの準備に失敗: ${e.name} ${e.message}`) }
+</script>
+</body>
+</html>

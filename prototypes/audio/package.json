@@ -1,0 +1,5 @@
+{
+  "name": "uzubekun-audio-prototype-7k3q9x",
+  "description": "PROTOTYPE: 録音と再生の実機確認用。確認後に cf workers delete で消す",
+  "private": true
+}
