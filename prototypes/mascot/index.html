@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>試作: ウズベくんのモチーフ案</title>
+<!-- PROTOTYPE: 使い捨て。モチーフを選ぶためのラフで、本番の素材ではない -->
+<style>
+:root{--blue:#1f6fb2;--ink:#1c2733;--sub:#5d6b7a;--bg:#f3f5f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Hiragino Sans",sans-serif;padding:24px 20px 110px}
+main{max-width:1120px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 12px}p{margin:0}.lead{color:var(--sub);margin-bottom:16px}
+.seg{display:inline-flex;background:#e2e7ed;border-radius:10px;padding:3px}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.seg button{padding:7px 16px;border-radius:8px}.seg [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0002;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.card{background:#fff;border-radius:20px;padding:14px 16px 16px;text-align:left;border:3px solid transparent;display:block}
+.card[aria-pressed=true]{border-color:var(--blue)}
+.card .big{display:block;width:100%;max-width:190px;margin:auto}.card h3{font-size:16px;margin:6px 0 2px}.card p{font-size:13px;color:var(--sub)}
+.icons{display:flex;align-items:center;gap:10px;margin:8px 0}.icons span{display:grid;place-items:center;background:#e4f0f9;overflow:hidden}
+.i1{width:56px;height:56px;border-radius:13px}.i2{width:32px;height:32px;border-radius:8px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.phone{background:#fff;border-radius:32px;border:8px solid #18202a;height:470px;padding:22px 16px;display:flex;flex-direction:column}
+.phone small{color:var(--sub);text-align:center}.say{display:flex;align-items:center;gap:8px;margin:10px 0 14px}.say svg{width:92px;flex:none}
+.bub{background:#e9f3fb;border-radius:16px;padding:9px 12px;font-size:14px}
+.ph{border-radius:20px;background:#f6f7f9;padding:22px 12px;text-align:center;font-size:21px;font-weight:700}.ph i{display:block;font:13px/1.6 inherit;font-style:normal;color:var(--sub);font-weight:400}
+.btn{margin-top:auto;background:var(--blue);color:#fff;text-align:center;border-radius:16px;padding:13px;font-weight:600}.btn.red{background:#d64545}
+.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#18202aee;color:#fff;border-radius:999px;padding:6px;display:flex;max-width:calc(100% - 16px);overflow-x:auto}
+.bar button{padding:8px 13px;border-radius:999px;white-space:nowrap;font-size:14px}.bar [aria-pressed=true]{background:#fff;color:var(--ink)}
+@media(max-width:480px){.bar button{padding:8px 6px;font-size:11px}}
+</style></head><body><main>
+<h1>「ウズベくん」のモチーフ案</h1><p class="lead">ラフスケッチです。線の仕上がりより、モチーフの好みと見分けやすさで選んでください。</p>
+<div class="seg" id="mood"></div><div class="grid" id="grid"></div>
+<h2 id="t"></h2><div class="phones" id="phones"></div></main><nav class="bar" id="bar"></nav>
+<script>
+const K='#26323f';
+const eye=(x,y,m,r=6)=>m=='happy'?`<path d="M${x-r-1} ${y+2}q${r+1} ${-r*1.7} ${2*r+2} 0" fill="none" stroke="${K}" stroke-width="3.6" stroke-linecap="round"/>`
+ :`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.25}" fill="${K}"/><circle cx="${x+(m=='listen'?-2:2)}" cy="${y-r*.5}" r="${r*.36}" fill="#fff"/>`;
+const mouth=(x,y,m)=>m=='happy'?`<path d="M${x-9} ${y}h18a9 10 0 0 1-18 0z" fill="#a83b46"/><path d="M${x-5} ${y+7}q5-4 10 0q-5 4-10 0" fill="#f08a92"/>`
+ :m=='listen'?`<ellipse cx="${x}" cy="${y+3}" rx="3.6" ry="4.2" fill="#a83b46"/>`
+ :`<path d="M${x-7} ${y}q3.5 5 7 0q3.5 5 7 0" fill="none" stroke="${K}" stroke-width="2.8" stroke-linecap="round"/>`;
+const cheek=(x,y,d)=>`<g fill="#f48f8f" opacity=".55"><ellipse cx="${x-d}" cy="${y}" rx="7" ry="4.5"/><ellipse cx="${x+d}" cy="${y}" rx="7" ry="4.5"/></g>`;
+const waves=(x,y,m)=>m=='listen'?`<g fill="none" stroke="#1f9bb5" stroke-width="4" stroke-linecap="round"><path d="M${x} ${y-7}q6 7 0 14"/><path d="M${x+9} ${y-13}q11 13 0 26"/></g>`:'';
+// ドッピ(四角い刺繍帽)
+const cap=(x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-33 0L-27-25Q0-36 27-25L33 0Q0 10-33 0z" fill="#1d2b3a"/><path d="M0-31V4" stroke="#40536a" stroke-width="1.5"/>
+<g fill="#fff"><path d="M-15-22q9 5 3 14q-8 2-8-5q0-6 5-9z"/><path d="M15-22q-9 5-3 14q8 2 8-5q0-6-5-9z"/></g><path d="M-31-3q5-6 10 2q5-6 10 2q5-6 11 1q6-7 11-1q5-8 10-2q5-8 10-2" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+const ring=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#c9d0d9" stroke="#77828f" stroke-width="2.6" stroke-dasharray="${r*1.6} ${r*.6}"/>`;
+const A={
+leopard:{n:'ユキヒョウ',w:'ウズベキスタンの山にすむ希少な動物。',c:'かわいく描きやすく、表情も豊か。ただし、ネコ系のキャラクターは多い。',p:'おっとり、照れ屋。しっぽで気持ちを表す。',
+ d:m=>`<path d="M128 174C176 180 184 134 163 120" fill="none" stroke="#dfe5ec" stroke-width="20" stroke-linecap="round"/><path d="M166 126l-3-6" stroke="#77828f" stroke-width="20" stroke-linecap="round"/><path d="M172 152l-14-3M160 171l-6-13" stroke="#8d98a5" stroke-width="5"/>
+ <ellipse cx="100" cy="163" rx="38" ry="31" fill="#dfe5ec"/><ellipse cx="100" cy="168" rx="22" ry="24" fill="#fff"/>${ring(70,156,5)}${ring(130,156,5)}<ellipse cx="82" cy="191" rx="14" ry="8" fill="#eef2f6"/><ellipse cx="118" cy="191" rx="14" ry="8" fill="#eef2f6"/>
+ <circle cx="56" cy="60" r="17" fill="#dfe5ec"/><circle cx="144" cy="60" r="17" fill="#dfe5ec"/><circle cx="57" cy="62" r="9" fill="#f3b8bb"/><circle cx="143" cy="62" r="9" fill="#f3b8bb"/>
+ <ellipse cx="100" cy="93" rx="58" ry="47" fill="#e8edf3"/>${ring(53,84,5)}${ring(147,84,5)}${ring(52,104,4)}${ring(148,104,4)}${ring(74,63,4)}${ring(126,63,4)}
+ <ellipse cx="100" cy="112" rx="25" ry="17" fill="#fff"/><path d="M93 102h14q-2 8-7 8t-7-8z" fill="#d9777d"/>${eye(76,92,m,7)}${eye(124,92,m,7)}${mouth(100,113,m)}${cheek(100,108,40)}${cap(100,52,.95)}${waves(168,80,m)}`},
+saiga:{n:'サイガ',w:'ウスチュルト高原などにいるアンテロープ。大きな鼻が目印。',c:'ほかにない見た目で、一度見たら忘れにくい。知名度が低く、好みは分かれそう。',p:'のんびり屋で物知り。大きな鼻と耳で、音に敏感。',
+ d:m=>`<ellipse cx="100" cy="170" rx="35" ry="27" fill="#dca870"/><ellipse cx="100" cy="176" rx="20" ry="19" fill="#f8e8d2"/><ellipse cx="84" cy="193" rx="11" ry="6" fill="#6b4a33"/><ellipse cx="116" cy="193" rx="11" ry="6" fill="#6b4a33"/>
+ <g fill="none" stroke="#e8b45a" stroke-width="10" stroke-linecap="round"><path d="M66 58C48 40 66 26 56 8"/><path d="M134 58C152 40 134 26 144 8"/></g><g stroke="#b97f2c" stroke-width="2.5"><path d="M53 41l11-3M55 30l11 1M54 19l11 0M147 41l-11-3M145 30l-11 1M146 19l-11 0"/></g>
+ <path d="M58 76Q26 58 20 76Q30 98 60 92z" fill="#dca870"/><path d="M142 76Q174 58 180 76Q170 98 140 92z" fill="#dca870"/><path d="M52 80Q34 70 29 78Q38 89 54 87z" fill="#f3b8a8"/><path d="M148 80Q166 70 171 78Q162 89 146 87z" fill="#f3b8a8"/>
+ <ellipse cx="100" cy="88" rx="48" ry="42" fill="#e6b681"/><path d="M80 90Q100 74 120 90Q134 122 122 140Q100 152 78 140Q66 122 80 90z" fill="#f3d2a8"/><path d="M84 102q16-7 32 0M81 112q19-7 38 0" fill="none" stroke="#d9a771" stroke-width="2.5" stroke-linecap="round"/>
+ <ellipse cx="89" cy="130" rx="7" ry="9" fill="#7a4d38"/><ellipse cx="111" cy="130" rx="7" ry="9" fill="#7a4d38"/>${eye(68,88,m,7)}${eye(132,88,m,7)}${cheek(100,106,40)}${mouth(100,145,m)}${cap(100,54,.82)}${waves(182,84,m)}`},
+camel:{n:'ふたこぶラクダ',w:'シルクロードの旅の相棒。',c:'「旅」と結びつき、意味が伝わりやすい。横長なので、小さいアイコンでは顔だけにする工夫が要る。',p:'面倒見がよく、マイペース。旅の先輩。',
+ d:m=>`<g fill="#c78d4f"><rect x="82" y="146" width="15" height="46" rx="7"/><rect x="146" y="146" width="15" height="46" rx="7"/></g><g fill="#dba566"><path d="M80 118Q92 68 112 104Q118 112 126 104Q146 68 162 118z"/><ellipse cx="121" cy="133" rx="50" ry="31"/><rect x="100" y="148" width="16" height="46" rx="8"/><rect x="128" y="148" width="16" height="46" rx="8"/></g>
+ <path d="M169 128q14 8 9 26" fill="none" stroke="#c78d4f" stroke-width="5" stroke-linecap="round"/><path d="M92 78q8-3 12 10M136 88q6-13 14-8" stroke="#9a6431" stroke-width="7" stroke-linecap="round" fill="none"/>
+ <path d="M105 104h28l5 42h-38z" fill="#1f8fa8"/><path d="M107 114h26M103 134h33" stroke="#f3c84b" stroke-width="4"/><path d="M119 116l8 8-8 8-8-8z" fill="#d9483b"/>
+ <path d="M84 138Q58 140 58 92" fill="none" stroke="#dba566" stroke-width="28" stroke-linecap="round"/><path d="M66 146q-14-6-18-26" stroke="#9a6431" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <ellipse cx="27" cy="62" rx="9" ry="7" fill="#c78d4f"/><ellipse cx="95" cy="62" rx="9" ry="7" fill="#c78d4f"/><ellipse cx="61" cy="76" rx="35" ry="33" fill="#e3b178"/><ellipse cx="61" cy="93" rx="25" ry="17" fill="#f3d6ae"/><path d="M53 86l4 3M69 86l-4 3" stroke="#7a4d38" stroke-width="3" stroke-linecap="round"/>${eye(45,72,m,6)}${eye(77,72,m,6)}${mouth(61,96,m)}${cheek(61,84,27)}${cap(61,48,.72)}${waves(106,50,m)}`},
+non:{n:'ノン(丸いパン)',w:'毎日の食卓に欠かせない、模様入りの丸いパン。',c:'丸くて小さいアイコンに強く、描くのも簡単。食べ物のキャラクターとしては、やや見慣れた印象。',p:'あたたかく、元気いっぱい。いつも焼きたて。',
+ d:m=>`<g stroke="#a9682a" stroke-width="9" stroke-linecap="round" fill="none"><path d="M80 164v24M120 164v24"/><path d="${m=='happy'?'M40 112L20 88M160 112L180 88':m=='listen'?'M40 122L24 138M160 112Q182 104 164 84':'M40 122L22 138M160 122L178 138'}"/></g><path d="M71 190h14M115 190h14" stroke="#7a4a1d" stroke-width="9" stroke-linecap="round"/>
+ <circle cx="100" cy="109" r="65" fill="#c67c30"/><circle cx="100" cy="106" r="62" fill="#e5a552"/><circle cx="100" cy="107" r="45" fill="#f6d595"/>
+ <g fill="#c98a3f">${[...Array(16)].map((_,i)=>{let a=i*Math.PI/8;return `<circle cx="${100+39*Math.cos(a)}" cy="${107+39*Math.sin(a)}" r="2.4"/>`}).join('')}</g><g fill="#fff3d6">${[...Array(14)].map((_,i)=>{let a=i*Math.PI/7+.2;return `<ellipse cx="${100+54*Math.cos(a)}" cy="${107+54*Math.sin(a)}" rx="3.6" ry="2" transform="rotate(${a*57+40} ${100+54*Math.cos(a)} ${107+54*Math.sin(a)})"/>`}).join('')}</g>
+ ${eye(83,103,m,7)}${eye(117,103,m,7)}${mouth(100,117,m)}${cheek(100,116,29)}${cap(100,52,1)}${waves(172,66,m)}`},
+pot:{n:'チョイナク(急須)',w:'お茶でもてなす文化の象徴。藍色に綿花の模様。',c:'青と白がアプリの色に使いやすく、一目でウズベキスタンらしい。動物より表情や動きをつけにくい。',p:'もてなし好きで、おしゃべり。うれしいと湯気が出る。',
+ d:m=>`${m=='happy'?'<g fill="none" stroke="#a9c4d8" stroke-width="5" stroke-linecap="round"><path d="M18 78q-8-9 0-17t0-17"/><path d="M32 72q-8-9 0-17t0-17"/></g>':''}
+ <path d="M146 94Q190 84 184 122Q178 152 142 148" fill="none" stroke="#174f9c" stroke-width="13" stroke-linecap="round"/><path d="M56 142Q30 134 32 100L18 90Q28 82 44 90Q48 112 66 116z" fill="#174f9c"/><path d="M19 90q12-6 24 0" stroke="#e8bd4e" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <ellipse cx="100" cy="186" rx="34" ry="8" fill="#e8bd4e"/><ellipse cx="100" cy="126" rx="58" ry="57" fill="#1f62b8"/>
+ <ellipse cx="100" cy="126" rx="41" ry="36" fill="#fff"/><ellipse cx="100" cy="126" rx="45" ry="40" fill="none" stroke="#e8bd4e" stroke-width="2.5"/>
+ ${[[62,88],[138,88],[62,166],[138,166]].map(([x,y])=>`<g transform="translate(${x} ${y})" fill="#fff"><circle cx="-5" r="5"/><circle cx="5" r="5"/><circle cy="-6" r="5"/><path d="M-3 4h6l-3 6z"/></g>`).join('')}
+ <path d="M58 76Q64 44 100 42Q136 44 142 76Q100 88 58 76z" fill="#174f9c"/><path d="M60 72q8-9 16 1q8-9 16 1q8-9 16 0q8-9 16-1q8-9 15-2" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="100" cy="36" r="9" fill="#e8bd4e"/>
+ ${eye(83,120,m,7)}${eye(117,120,m,7)}${mouth(100,135,m)}${cheek(100,134,28)}${waves(162,62,m)}`}};
+const M={normal:'ふつう',listen:'聞いている',happy:'よろこぶ'};let mood='normal',v=new URLSearchParams(location.search).get('v');if(!A[v])v='leopard';
+const svg=(k,m,c='',box='0 0 200 200')=>`<svg class="${c}" viewBox="${box}" role="img" aria-label="${A[k].n} ${M[m]}">${A[k].d(m)}</svg>`;
+const face={leopard:'36 14 128 128',saiga:'20 4 160 160',camel:'8 14 106 106',non:'30 14 140 140',pot:'12 24 176 176'};
+const $=i=>document.getElementById(i);
+function phone(cap,m,say,b,cls){return `<div class="phone"><small>${cap}</small><div class="say">${svg(v,m)}<div class="bub">${say}</div></div><div class="ph">Yaxshimisiz?<i>元気ですか?</i></div><div class="btn ${cls}">${b}</div></div>`}
+function draw(){
+ $('mood').innerHTML=Object.entries(M).map(([k,n])=>`<button data-m="${k}" aria-pressed="${k==mood}">${n}</button>`).join('');
+ $('grid').innerHTML=Object.entries(A).map(([k,a],i)=>`<button class="card" data-v="${k}" aria-pressed="${k==v}">${svg(k,mood,'big')}<div class="icons"><span class="i1">${svg(k,'normal','',face[k])}</span><span class="i2">${svg(k,'normal','',face[k])}</span></div><h3>${'ABCDE'[i]}. ${a.n}</h3><p>${a.w}</p><p><b>性格:</b> ${a.p}</p><p><b>特徴:</b> ${a.c}</p></button>`).join('');
+ $('t').textContent=`練習画面での登場イメージ: ${A[v].n}`;
+ $('phones').innerHTML=phone('お手本を聞く前','normal','まずは お手本を きいてみよう','▶ お手本を聞く','')+phone('録音中','listen','うん うん、きいてるよ','■ 録音をとめる','red')+phone('聞き返した後','happy','いい声! もう1回 いってみる?','● もう一度録音','');
+ $('bar').innerHTML=Object.entries(A).map(([k,a],i)=>`<button data-v="${k}" aria-pressed="${k==v}">${'ABCDE'[i]} ${a.n.split('(')[0].replace('ふたこぶ','')}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m)mood=b.dataset.m;if(b.dataset.v){v=b.dataset.v;try{history.replaceState(0,'','?v='+v)}catch{}}draw()});draw();
+</script></body></html>
