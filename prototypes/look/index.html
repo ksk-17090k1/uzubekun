@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>試作: 見た目の方向性</title>
+<!-- PROTOTYPE: 使い捨て。見た目の4案を ?variant=A|B|C|D|ALL で切り替えて選ぶ。theme=dark でダークモード -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d9dde2;font-family:-apple-system,"Hiragino Sans",sans-serif;color:#1c1c1e;padding:20px 16px 110px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}h1,h2,p{margin:0}
+button:focus-visible{outline:3px solid #ff9f0a;outline-offset:2px}
+.note{max-width:860px;margin:0 auto 18px;font-size:14px;line-height:1.7}.note b{font-size:18px;display:block}
+.stage{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.cap{text-align:center;font-size:13px;margin-bottom:8px;color:#444}
+.ph{width:390px;height:800px;border-radius:46px;overflow:hidden;position:relative;box-shadow:0 0 0 9px #17181b,0 18px 40px #0004;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+.sb{height:46px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 30px 0;font:600 15px -apple-system,sans-serif;position:relative;z-index:3}
+.sb i{width:24px;height:11px;border:1.5px solid;border-radius:4px;opacity:.8}
+.scr{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;position:relative}.scr::-webkit-scrollbar{display:none}
+svg.ic{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}svg.fl{fill:currentColor;stroke:none}
+.uz{overflow-wrap:break-word}
+img{display:block}
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;background:#111;color:#fff;border-radius:99px;padding:6px;display:flex;align-items:center;gap:2px;font-size:14px;box-shadow:0 6px 20px #0006;white-space:nowrap}
+.bar button{min-height:40px;padding:0 13px;border-radius:99px}.bar button:hover{background:#333}.bar span{min-width:150px;text-align:center;font-weight:600}
+@media(max-width:560px){body{padding:0 0 74px;background:var(--pbg,#fff)}.note,.cap{display:none}.ph{width:100vw;height:calc(100dvh - 74px);border-radius:0;box-shadow:none}.sb{display:none}.stage{gap:0}.stage>div[data-s]:not(.on){display:none}.bar{font-size:12px;bottom:10px}.bar button{padding:0 9px}.bar span{min-width:96px}}
+@media(min-width:561px){.only-m{display:none}}
+
+/* ---------- A: 静かなiPhone ---------- */
+.A{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--sub:#66666c;--ac:#1b5fa8;--on:#fff;--ln:#d8d8de;--soft:#e3edf8}
+.A.dark{--bg:#000;--card:#1c1c1e;--ink:#f4f4f6;--sub:#a0a0a8;--ac:#64b1f2;--on:#04203c;--ln:#38383c;--soft:#17324d}
+.A .in{padding:6px 16px 28px;display:grid;gap:20px}
+.A h1{font-size:34px;letter-spacing:-.01em;padding:0 4px}
+.A .hi{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:12px 18px 12px 12px}.A .hi .av{background:var(--soft);border-radius:18px;padding:5px}.A .hi img{width:82px}.A .hi p{font-size:16px;line-height:1.55}
+.A .grp{background:var(--card);border-radius:22px;overflow:hidden}
+.A .row{display:flex;align-items:center;gap:14px;width:100%;padding:0 16px 0 14px;min-height:58px;font-size:17px}
+.A .row .t{flex:1;align-self:stretch;display:flex;align-items:center;border-bottom:1px solid var(--ln)}.A .row:last-child .t{border:0}
+.A .row small{color:var(--sub);font-size:15px}.A .star{width:36px;height:36px;color:var(--ac);display:grid;place-items:center;position:relative}
+.A .star>svg:first-child{position:absolute;inset:0;width:100%;height:100%}.A .star .ic{position:relative;color:var(--on);width:19px;height:19px}
+.A .nav{display:flex;justify-content:space-between;align-items:center;padding:4px 16px;color:var(--ac);font-size:17px;min-height:44px}.A .nav span{color:var(--sub);font-size:15px}
+.A .pr{flex:1;display:flex;flex-direction:column;padding:8px 16px 26px;gap:16px}
+.A .say{display:flex;align-items:center;gap:10px}.A .say img{width:92px}.A .say p{background:var(--card);border-radius:18px;padding:12px 16px;font-size:15px;line-height:1.5}
+.A .phr{background:var(--card);border-radius:26px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:26px 22px;text-align:center;position:relative;overflow:hidden}
+.A .phr .uz{font-size:32px;font-weight:700;line-height:1.25;letter-spacing:-.01em}.A .phr p+p{color:var(--sub);font-size:17px}
+.A .band{position:absolute;inset:0 0 auto;height:14px;opacity:.9}
+.A .lis{align-self:center;margin-top:10px;background:var(--soft);color:var(--ac);border-radius:99px;min-height:48px;padding:0 22px;display:flex;align-items:center;gap:8px;font-weight:600}
+.A .ctl{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;justify-items:center;text-align:center;font-size:13px;color:var(--sub)}
+.A .rec{width:80px;height:80px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-size:22px}.A .rec.on{background:#d92d3a;color:#fff}
+.A .side{display:grid;justify-items:center;gap:4px;min-height:44px;color:var(--ac)}.A .side:disabled{color:var(--sub);opacity:.5}
+
+/* ---------- B: 青いタイルの門 ---------- */
+.B{--bg:#e6f2f4;--card:#fff;--ink:#0d2b4e;--sub:#476480;--deep:#134a86;--tq:#17a2ae;--gold:#f0b83c;--ln:#bcdbe0;--mid:#cfe9ec}
+.B.dark{--bg:#06182d;--card:#0e2c4e;--ink:#eaf6f8;--sub:#a3c1d2;--deep:#0c3767;--tq:#2ab7c1;--gold:#f0b83c;--ln:#1c466f;--mid:#2c7f95}
+.B{font-family:"Hiragino Sans",sans-serif}.B .ser{font-family:ui-serif,"New York","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700}
+.B .gate{position:relative;flex:none;height:316px;margin-top:-46px;color:#fff}.B .gate>svg{position:absolute;inset:0;width:100%;height:100%}
+.B .gate .w{position:absolute;left:50%;transform:translateX(-50%);text-align:center}.B .gate h1{font-size:29px;color:#0d2b4e;white-space:nowrap}.B.dark .gate h1{color:#fff}
+.B .gate img{width:150px}.B .in{padding:18px 16px 28px;display:grid;gap:14px}
+.B .hey{text-align:center;font-size:15px;line-height:1.6}
+.B .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.B .tile{background:var(--card);border-radius:10px;min-height:118px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--ln),inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--ln)}
+.B .tile .k{position:absolute;right:12px;top:12px;width:44px;height:44px;color:var(--tq)}.B .tile .ic{position:absolute;right:23px;top:23px;color:#fff;font-size:15px}
+.B .tile strong{margin-top:auto;font-size:18px;line-height:1.3}.B .tile small{color:var(--sub);font-size:13px;margin-top:2px}
+.B .wide{display:flex;align-items:center;justify-content:space-between;background:var(--deep);color:#fff;border-radius:10px;padding:0 18px;min-height:56px;font-weight:600}
+.B .pr{flex:1;position:relative;display:flex;flex-direction:column;background:var(--deep)}
+.B .pr>svg.tl{position:absolute;inset:0;width:100%;height:100%}.B .pr>*{position:relative}.B .pr>svg.tl{position:absolute}
+.B .nav{display:flex;justify-content:space-between;align-items:center;margin:4px 14px;color:#0d2b4e;font-size:15px;font-weight:600}.B .nav>*{background:#fff;border-radius:99px;min-height:40px;display:flex;align-items:center;padding:0 14px}
+.B .iwan{flex:1;margin:8px 22px 0;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 30px 18px;gap:10px}
+.B .iwan>svg.ar{position:absolute;inset:0;width:100%;height:100%}.B .iwan>*{position:relative}.B .iwan>svg.ar{position:absolute}
+.B .iwan img{width:132px}.B .iwan .q{font-size:14px;color:var(--sub);line-height:1.5}.B .iwan .uz{font-size:31px;line-height:1.25;margin-top:auto}.B .iwan .ja{font-size:16px;color:var(--sub);margin-bottom:auto}
+.B .dock{background:var(--card);padding:16px 18px 30px;display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:4px solid var(--gold)}
+.B .dock button{min-height:56px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;box-shadow:inset 0 0 0 2px var(--deep)}
+.B.dark .dock button{box-shadow:inset 0 0 0 2px var(--tq)}
+.B .dock .rec{grid-column:1/-1;background:var(--deep);color:#fff;min-height:64px;font-size:18px}.B.dark .dock .rec{background:var(--tq);color:#04203c}.B .dock .rec.on{background:#c62f3b!important;color:#fff;box-shadow:none}.B button:disabled{opacity:.4}
+
+/* ---------- C: スザニ刺繍 ---------- */
+.C{--bg:#a51d3b;--ink:#fff;--sub:#ffdbe0;--card:#fff;--ci:#43101f;--cs:#83505e;--pale:#ffe9e4;--a:#a51d3b;--b:#e4572e;--g:#2f6b52;--y:#f3b13f;font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
+.C.dark{--bg:#3a0a18;--sub:#eab9c3;--card:#5a1428;--ci:#fff3f0;--cs:#f0bfc8;--pale:#ffe0d8}
+.C .bgv{position:absolute;inset:-46px 0 0;width:100%;height:calc(100% + 46px)}
+.C .top{padding:6px 24px 0;position:relative}.C h1{font-size:30px}.C .top p{color:var(--sub);font-size:16px;line-height:1.6;margin-top:4px}
+.C .car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 38px 12px;scrollbar-width:none;position:relative;flex:1}
+.C .sc{flex:0 0 306px;scroll-snap-align:center;background:var(--card);color:var(--ci);border-radius:40px;display:flex;flex-direction:column;align-items:center;padding:16px 20px 24px;text-align:center}
+.C .ros{position:relative;width:278px;height:278px;flex:none}.C .ros>svg:not(.ic){width:100%;height:100%}.C .ros img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:122px}.C .ros .ic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;color:var(--a)}.C.dark .ros .ic{color:#a51d3b}
+.C .sc h2{font-size:28px;margin-top:10px}.C .sc p{color:var(--cs);margin:6px 0 auto;font-size:16px;line-height:1.6}
+.C .go{background:var(--b);background:#c23c17;color:#fff;border-radius:99px;min-height:56px;width:100%;text-align:center;font-weight:700;font-size:18px}
+.C .ft{display:flex;gap:10px;padding:8px 24px 30px;position:relative}.C .ft button{flex:1;min-height:52px;border-radius:99px;background:#0003;text-align:center;font-weight:600}
+.C .nav{position:relative;display:flex;justify-content:space-between;align-items:center;padding:0 24px;min-height:44px;font-weight:600}
+.C .pr{flex:1;display:flex;flex-direction:column;position:relative}
+.C .phr{position:relative;text-align:center;padding:14px 26px 0}.C .phr .uz{font-size:35px;font-weight:700;line-height:1.22}.C .phr p+p{color:var(--sub);font-size:17px;margin-top:8px}
+.C .big{position:relative;width:390px;height:390px;align-self:center;margin:auto 0;flex:none;max-width:100%}.C .big>svg{width:100%;height:100%}.C .big.on>svg{animation:sp 9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.C .big.on>svg{animation:none}}
+.C .big img{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:180px}
+.C .q{position:relative;text-align:center;font-weight:600;font-size:16px}
+.C .dock{position:relative;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;padding:14px 20px 30px}.C .dock button{border-radius:26px;min-height:74px;background:#0003;display:grid;place-content:center;justify-items:center;gap:3px;font-weight:700;font-size:14px}.C .dock .rec{background:#fff;color:#a51d3b;font-size:16px}.C .dock .rec.on{background:var(--y);color:#43101f}.C button:disabled{opacity:.45}
+
+/* ---------- D: アトラス織 ---------- */
+.D{--bg:#fff;--ink:#22102f;--sub:#6a5a75;--vi:#54267f;--ye:#ffc928;--ma:#c71e63;--gr:#0b7a56;font-family:"Helvetica Neue","Hiragino Sans",sans-serif}
+.D.dark{--bg:#150b1d;--ink:#fbf4ff;--sub:#c3b1cf}
+.D .hd{display:flex;align-items:flex-end;justify-content:space-between;padding:8px 0 0 20px;flex:none}.D .hd h1{font-size:44px;line-height:1.02;font-weight:900;letter-spacing:-.03em;padding-bottom:18px}.D .hd p{font-size:14px;color:var(--sub);line-height:1.6;padding-bottom:12px}.D .hd img{width:148px;margin:0 10px -8px 0;position:relative;z-index:2}
+.D .st{flex:1;display:flex;flex-direction:column}
+.D .sp{flex:1;min-height:82px;display:flex;align-items:stretch;width:100%;color:#fff;font-weight:800;font-size:21px}
+.D .sp .cl{width:128px;flex:none;background-size:auto 100%}.D .sp:nth-child(even){flex-direction:row-reverse}
+.D .sp .tx{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 18px}.D .sp small{font-weight:600;font-size:13px;opacity:.95}
+.D .duo{display:flex;flex:none}.D .duo button{flex:1;min-height:76px;text-align:center;font-weight:800;padding-bottom:16px;background:var(--bg)}
+.D .pr{flex:1;display:flex;flex-direction:column}
+.D .up{flex:1.25;padding:6px 22px 62px;display:flex;flex-direction:column}.D .nav{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:15px}
+.D .up .uz{font-size:43px;font-weight:900;letter-spacing:-.03em;line-height:1.06;margin-top:auto}.D .up .ja{font-size:17px;margin:12px 0 auto;color:var(--sub);font-weight:600}
+.D .lis{display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;background:var(--vi);color:#fff;font-weight:800;font-size:18px;border-radius:4px}.D.dark .lis{background:var(--ye);color:#22102f}
+.D .lo{flex:1;position:relative;background-size:auto 210px;color:#22102f;display:flex;flex-direction:column;justify-content:flex-end}
+.D .lo img{position:absolute;right:8px;top:-50px;width:168px}.D .lo .q{position:absolute;left:18px;top:22px;max-width:190px;background:#fff;padding:11px 14px;border-radius:4px;font-weight:700;font-size:15px;line-height:1.5}
+.D .dock{display:flex;gap:0;margin:0 18px 30px}.D .dock button{min-height:72px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:17px;background:#fff}.D .dock .rec{flex:1.6;background:var(--ma);color:#fff;border-radius:4px 0 0 4px}.D .dock .rec.on{background:#22102f}.D .dock .bk{flex:1;border-radius:0 4px 4px 0}.D .dock .bk:disabled{color:#7d7484}
+/* 低い画面では飾りを縮め、操作ボタンを必ず画面内に残す */
+@media(max-width:560px) and (max-height:780px){.C .big{width:250px;height:250px}.C .big img{width:116px}.C .phr .uz{font-size:30px}.C .ros{width:158px;height:158px}.C .ros img{width:70px}.C .ros .ic{font-size:28px}.C .sc h2{font-size:24px}.C .dock{padding:10px 16px 18px}.C .ft{padding-bottom:18px}.B .iwan{padding:48px 24px 10px;gap:6px}.B .iwan img{width:100px}.B .iwan .uz{font-size:27px}.B .dock{padding-bottom:16px}}
+@media(max-width:340px){.C .sc{flex-basis:250px}}
+</style></head><body>
+<div class="note" id="note"></div><div class="stage" id="stage"></div><nav class="bar" id="bar"></nav>
+<script>
+const I=(p,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ic={play:I('<path d="M7 4.5v15l12-7.5z"/>','fl'),mic:I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),stop:I('<rect x="6" y="6" width="12" height="12" rx="2.5"/>','fl'),back:I('<path d="M15 5l-7 7 7 7"/>'),re:I('<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/>'),
+hello:I('<path d="M4 6.5h16v10H11l-4 3.5v-3.5H4z"/><path d="M8.5 11.5h7"/>'),meet:I('<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19c0-3.6 2.4-5.5 5.5-5.5S14 15.400 14 19M15.500 14.500c3 0 5 1.500 5 4.500"/>'),talk:I('<path d="M3 5h11v8H8l-3 2.500V13H3zM17 9h4v8h-2v2.500L16 17h-5v-1"/>'),word:I('<path d="M4 5.500c3-1 6-.5 8 1.500 2-2 5-2.500 8-1.500V18c-3-1-6-.5-8 1.500-2-2-5-2.500-8-1.500zM12 7v12"/>'),bus:I('<rect x="4.500" y="4" width="15" height="13" rx="2.500"/><path d="M4.500 11h15M8 17v2.500M16 17v2.500M8 14h.1M16 14h.1"/>'),food:I('<path d="M4 10h13v3a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6zM17 11h1.500a2.500 2.500 0 0 1 0 5H16.500M8 3.500v3M12.500 3.500v3"/>')};
+const SC=[['あいさつと基本',8,'hello','こんにちは、ありがとう'],['知り合う',7,'meet','お名前は? 出身は?'],['会話を広げる',5,'talk','趣味や旅の話'],['ことば',5,'word','もう一度言ってください'],['街と移動',6,'bus','行き方やバスをたずねる'],['食事と買い物',6,'food','注文からお会計まで']];
+const UZ='Registonga bormoqchiman.',JA='レギスタンに行きたいです';
+let st='idle';
+const Q={idle:'まずは お手本を聞いてみよう',play:'よく聞いてね',rec:'うん、聞いてるよ',done:'いい声! もう1回 いってみる?'},POSE={idle:'wave',play:'listen',rec:'listen',done:'happy'};
+const m=()=>`<img src="img/${POSE[st]}.webp" alt="ウズベくん">`,wave='<img src="img/wave.webp" alt="ウズベくん">';
+const recB=(on,off)=>`<button class="rec ${st=='rec'?'on':''}" data-a="rec">${st=='rec'?ic.stop+on:ic.mic+off}</button>`;
+const dis=()=>st=='done'?'':'disabled';
+
+// 八芒星と十字のタイル(サマルカンドの壁面などに見られる組み方)
+const starPts=(c,r,k=.7654)=>Array.from({length:16},(_,i)=>{const q=i%2?r*k/1.0:r,t=i*Math.PI/8;return `${(c+q*Math.cos(t)).toFixed(2)},${(c+q*Math.sin(t)).toFixed(2)}`}).join(' ');
+const star=(f='currentColor')=>`<svg viewBox="0 0 100 100"><polygon points="${starPts(50,50)}" fill="${f}"/></svg>`;
+let id=0;
+const tilePat=(s,c)=>{const i='t'+id++;return[`<pattern id="${i}" width="${s}" height="${s}" patternUnits="userSpaceOnUse"><rect width="${s}" height="${s}" fill="${c[0]}"/><g stroke="${c[3]}" stroke-width="1.300"><polygon points="${starPts(s/2,s/2)}" fill="${c[1]}"/><polygon points="${starPts(s/2,s*.27)}" fill="${c[2]}"/></g><circle cx="${s/2}" cy="${s/2}" r="${s*.09}" fill="${c[4]}"/>${[[0,0],[s,0],[0,s],[s,s]].map(([x,y])=>`<path d="M${x-s*.13} ${y}L${x} ${y-s*.13}L${x+s*.13} ${y}L${x} ${y+s*.13}Z" fill="${c[4]}"/>`).join('')}</pattern>`,`url(#${i})`]};
+const TC=d=>d?['#0b2f5a','#12507f','#1c8a99','#7cc4cf66','#e3ad3a']:['#134a86','#1796a5','#eef9f9','#ffffffb0','#f0b83c'];
+// 尖頭アーチ
+const arch=(x,y,w,h,sp)=>`M${x} ${y+h}V${y+sp}C${x} ${y+sp*.42} ${x+w*.3} ${y+sp*.24} ${x+w/2} ${y}C${x+w*.7} ${y+sp*.24} ${x+w} ${y+sp*.42} ${x+w} ${y+sp}V${y+h}Z`;
+
+// スザニの丸い花
+const ros=(o={})=>{const {c=['#a51d3b','#e4572e','#f3b13f','#2f6b52'],hole='#ffe9e4',out='#a51d3b'}=o;const ring=(n,r,w,h,f)=>Array.from({length:n},(_,i)=>`<path transform="rotate(${360/n*i})" d="M0 ${-r}C${w} ${-r-h*.25} ${w*.9} ${-r-h*.85} 0 ${-r-h}C${-w*.9} ${-r-h*.85} ${-w} ${-r-h*.25} 0 ${-r}Z" fill="${f}"/>`).join('');
+// 細い放射線は、布を埋める刺し目(ボスマ)の見立て
+const st=(r1,r2,n,f)=>`<circle r="${(r1+r2)/2}" fill="none" stroke="${f}" stroke-width="${r2-r1}" stroke-dasharray="${(2*Math.PI*(r1+r2)/2/n*.8).toFixed(3)} ${(2*Math.PI*(r1+r2)/2/n*.2).toFixed(3)}"/>`;
+return `<svg viewBox="-100 -100 200 200" aria-hidden="true">${ring(16,74,9,24,c[3])}${ring(16,70,4,16,c[2])}<circle r="78" fill="${out}"/>${st(64,77,150,c[0])}${ring(20,57,8,17,c[1])}${ring(20,59,3.500,10,c[2])}<circle r="58" fill="${hole}"/>${st(52,57,90,c[3])}</svg>`};
+const vine=d=>{const L=(x,y,r,f,s=1)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C14-10 16-34 0-52C-16-34-14-10 0 0Z" fill="${f}"/>`;const g=d?'#5c1629':'#8c1430',h=d?'#6f1c32':'#c03a4f';
+return `<svg class="bgv" viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="${g}" stroke-width="7"><path d="M-10 130C90 60 130 190 230 110S390 60 410 130"/><path d="M-10 690C90 620 150 770 240 690S380 620 410 700"/></g>${[[50,100,-40],[95,118,150],[150,140,30],[205,126,160],[260,95,-20],[320,88,170],[365,98,20],[50,664,-30],[110,690,150],[170,722,20],[240,690,165],[300,658,-15],[360,668,160]].map(([x,y,r],i)=>L(x,y,r,i%2?h:g)).join('')}</svg>`};
+
+// アトラス織: 縦糸を1本ずつ染め分け、境目がにじむ経絣を描く
+const ikat=(seed,cols,W=256,H=420)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let s=seed;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const [bg,a,b,d]=cols;const cw=W/2;for(let i=0;i<W;i+=2){const u=Math.abs((i%cw)/cw*2-1),j=()=>(rnd()-.5)*22;x.fillStyle=bg;x.fillRect(i,0,2,H);
+ const seg=(cy,h,col)=>{if(h<=0)return;const t=cy-h+j(),e=cy+h+j();x.fillStyle=col;for(const o of[-H,0,H])x.fillRect(i,t+o,2,e-t)};const f=Math.floor(i/cw)%2?H/2:0;
+ seg(f+H*.25,120*(1-u*1.050),a);seg(f+H*.25,82*(1-u*1.250),b);seg(f+H*.25,42*(1-u*1.700),d);
+ seg(f+H*.75,70*(u*1.500-.4),d);seg(f+H*.75,38*(u*1.700-.75),a);if(u>.93){x.fillStyle=b;x.fillRect(i,0,2,H)}}
+return `url(${c.toDataURL()})`};
+const V='#54267f',Y='#ffc928',M='#c71e63',G='#0b7a56',Wt='#fff',K='#22102f';
+const IK=[[7,[Y,V,Wt,M]],[21,[Wt,G,Y,K]],[33,[M,Wt,V,Y]],[45,[Y,K,Wt,G]],[57,[Wt,M,Y,V]],[69,[G,Y,K,Wt]]].map(([s,c])=>ikat(s,c));
+const IKB=ikat(91,[Y,V,Wt,M]);const SB=[V,G,M,K,V,G];
+
+const sb='<div class="sb"><span>9:41</span><i></i></div>';
+const nav=t=>`<div class="nav"><button style="display:flex;align-items:center;min-height:44px" data-a="home">${ic.back}${t}</button><span>1 / 6</span></div>`;
+const T={
+A:{n:'静かなiPhone',r:'iPhone 8 : ウズベキスタン 2',d:'標準アプリのような一覧。模様は、アイコンの八芒星とカード上端の細い帯だけ。角丸は大きめ、書体は標準のゴシック。',
+ home:()=>`${sb}<div class="scr"><div class="in"><h1>フレーズ</h1><div class="hi"><span class="av">${wave}</span><p>Assalomu alaykum!<br>今日は どれを話してみる?</p></div>
+ <div class="grp">${SC.map(s=>`<button class="row" data-a="open"><span class="star">${star()}${ic[s[2]]}</span><span class="t">${s[0]}</span><small>${s[1]}</small></button>`).join('')}</div>
+ <div class="grp"><button class="row"><span class="t">数字</span><small>26</small></button><button class="row"><span class="t">発音のコツ</span></button></div></div></div>`,
+ pr:d=>{const[p,u]=tilePat(14,d?['#17324d','#64b1f2','#17324d','#0000','#64b1f2']:['#1b5fa8','#fff','#1b5fa8','#0000','#fff']);return `${sb}${nav('街と移動')}<div class="pr"><div class="phr"><svg class="band" width="100%"><defs>${p}</defs><rect width="100%" height="14" fill="${u}"/></svg><p class="uz" lang="uz">${UZ}</p><p>${JA}</p><button class="lis" data-a="play">${ic.play}お手本を聞く</button></div><div class="say">${m()}<p>${Q[st]}</p></div><div class="ctl"><span></span>${recB('','')}<button class="side" data-a="back" ${dis()}>${ic.re}聞き返す</button></div></div>`}},
+B:{n:'青いタイルの門',r:'iPhone 5 : ウズベキスタン 5',d:'レギスタンの門のような尖ったアーチと八芒星のタイル。場面は2列のタイルに並べる。角は小さめ、見出しとウズベク語は明朝・セリフ体。',
+ home:d=>{const c=TC(d),[p,u]=tilePat(44,c);return `${sb}<div class="scr" style="overflow-y:auto;margin-top:0"><div class="gate"><svg viewBox="0 0 390 316" preserveAspectRatio="none"><defs>${p}</defs><rect width="390" height="316" fill="${u}"/><path d="${arch(48,54,294,262,150)}" fill="${c[4]}"/><path d="${arch(55,64,280,252,144)}" fill="${c[0]}"/><path d="${arch(63,76,264,240,137)}" fill="${d?'#2c7f95':'#d8eff1'}"/></svg><h1 class="w ser" style="top:120px">ウズベくん</h1><div class="w" style="bottom:-2px">${wave}</div></div>
+ <div class="in"><p class="hey">Assalomu alaykum! どの場面から はじめる?</p><div class="grid">${SC.map(s=>`<button class="tile" data-a="open"><span class="k">${star()}</span>${ic[s[2]]}<strong class="ser">${s[0]}</strong><small>${s[1]}フレーズ</small></button>`).join('')}</div><button class="wide">数字<span>26</span></button><button class="wide">発音のコツ</button></div></div>`},
+ pr:d=>{const c=TC(d),[p,u]=tilePat(44,c);return `${sb}<div class="pr"><svg class="tl"><defs>${p}</defs><rect width="100%" height="100%" fill="${u}"/></svg>${nav('街と移動')}<div class="iwan"><svg class="ar" viewBox="0 0 346 520" preserveAspectRatio="none"><path d="${arch(0,0,346,522,150)}" fill="${c[4]}"/><path d="${arch(7,9,332,514,146)}" fill="${d?'#0e2c4e':'#fff'}"/></svg>${m()}<p class="q">${Q[st]}</p><p class="uz ser" lang="uz">${UZ}</p><p class="ja">${JA}</p></div><div class="dock">${recB('録音を止める','録音する')}<button data-a="play">${ic.play}お手本</button><button data-a="back" ${dis()}>${ic.re}聞き返す</button></div></div>`}},
+C:{n:'スザニ刺繍',r:'iPhone 4 : ウズベキスタン 6',d:'ざくろ色の布に大きな刺繍の花。場面は1枚ずつ横にめくる。花の真ん中にウズベくんがいて、録音中は花が回る。角丸は最大、書体は丸ゴシック。',
+ home:d=>`${sb}<div class="scr">${vine(d)}<div class="top"><h1>Assalomu alaykum!</h1><p>横にめくって 場面を選んでね</p></div><div class="car">${SC.map((s,i)=>`<section class="sc"><div class="ros">${ros({c:[['#a51d3b','#e4572e','#f3b13f','#2f6b52'],['#1f5d7a','#c93a55','#f3b13f','#2f6b52'],['#2f6b52','#e4572e','#f7cf6b','#a51d3b']][i%3],out:['#7e1029','#143f55','#1d4a38'][i%3]})}${i?ic[s[2]]:wave}</div><h2>${s[0]}</h2><p>${s[3]}<br>${s[1]}フレーズ</p><button class="go" data-a="open">はじめる</button></section>`).join('')}</div><div class="ft"><button>数字</button><button>発音のコツ</button></div></div>`,
+ pr:d=>`${sb}<div class="pr">${vine(d)}${nav('街と移動')}<div class="phr"><p class="uz" lang="uz">${UZ}</p><p>${JA}</p></div><div class="big ${st=='rec'?'on':''}">${ros({out:d?'#1d0209':'#7e1029',c:['#e8748a','#e4572e','#f3b13f',d?'#4f9a79':'#7fc4a0']})}${m()}</div><p class="q">${Q[st]}</p><div class="dock"><button data-a="play">${ic.play}お手本</button>${recB('止める','録音する')}<button data-a="back" ${dis()}>${ic.re}聞き返す</button></div></div>`},
+D:{n:'アトラス織',r:'iPhone 3 : ウズベキスタン 7',d:'場面ごとに色と柄の違う布が、画面の端から端まで重なる。練習画面は上がお手本、下が自分の声。角はほぼ四角、書体は極太のゴシック。',
+ home:()=>`${sb}<div class="scr"><div class="hd"><div><h1>どれを<br>話す?</h1><p>Assalomu alaykum!</p></div>${wave}</div><div class="st">${SC.map((s,i)=>`<button class="sp" data-a="open" style="background:${SB[i]}"><span class="cl" style="background-image:${IK[i]}"></span><span class="tx">${s[0]}<small>${s[1]}フレーズ</small></span></button>`).join('')}</div><div class="duo"><button>数字</button><button>発音のコツ</button></div></div>`,
+ pr:()=>`${sb}<div class="pr"><div class="up">${nav('街と移動')}<p class="uz" lang="uz">${UZ}</p><p class="ja">${JA}</p><button class="lis" data-a="play">${ic.play}お手本を聞く</button></div><div class="lo" style="background-image:${IKB}"><p class="q">${Q[st]}</p>${m()}<div class="dock">${recB('止める','録音する')}<button class="bk" data-a="back" ${dis()}>${ic.re}聞く</button></div></div></div>`}};
+
+const P=new URLSearchParams(location.search),KS=['A','B','C','D','ALL'];
+let v=KS.includes(P.get('variant'))?P.get('variant'):'ALL',th=P.get('theme')=='dark'?'dark':'light',sc=P.get('screen')=='practice'?'practice':'home',tm;
+const $=i=>document.getElementById(i);
+const draw=()=>{id=0;const phone=(k,s)=>`<div data-s="${s}" class="${s==sc?'on':''}"><p class="cap">${v=='ALL'?`${k} ${T[k].n}`:s=='home'?'最初の画面':'練習画面(録音ボタンを押せます)'}</p><div class="ph ${k} ${th}">${s=='home'?T[k].home(th=='dark'):T[k].pr(th=='dark')}</div></div>`;
+$('stage').innerHTML=v=='ALL'?KS.slice(0,4).map(k=>phone(k,sc)).join(''):phone(v,'home')+phone(v,'practice');
+$('note').innerHTML=v=='ALL'?`<b>4案を並べて比べる</b>`:`<b>${v} ${T[v].n}(${T[v].r})</b>${T[v].d}`;
+$('bar').innerHTML=`<button data-a="prev" aria-label="前の案">←</button><span>${v=='ALL'?'一覧':v+' '+T[v].n}</span><button data-a="next" aria-label="次の案">→</button><button data-a="theme">${th=='dark'?'ライトにする':'ダークにする'}</button><button data-a="screen" class="${v=='ALL'?'':'only-m'}">${sc=='home'?'練習画面へ':'最初の画面へ'}</button>`;
+try{history.replaceState(null,'',`?variant=${v}&theme=${th}&screen=${sc}`)}catch{/* 埋め込みプレビューはURLを書き換えられない */}};
+const go=n=>{v=KS[(KS.indexOf(v)+n+KS.length)%KS.length];st='idle';draw()};
+const act={prev:()=>go(-1),next:()=>go(1),theme:()=>{th=th=='dark'?'light':'dark';draw()},screen:()=>{sc=sc=='home'?'practice':'home';draw()},open:()=>{sc='practice';draw()},home:()=>{sc='home';draw()},
+rec:()=>{st=st=='rec'?'done':'rec';draw()},play:()=>{st='play';draw();tm=setTimeout(()=>{st='idle';draw()},1800)},back:()=>{st='play';draw();tm=setTimeout(()=>{st='done';draw()},1800)}};
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){clearTimeout(tm);act[b.dataset.a]()}});
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft')go(-1);if(e.key=='ArrowRight')go(1)});
+draw();
+</script></body></html>
